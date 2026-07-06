@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Day 3 — The Studio Runs | Kittivisianwood AI Studio 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A1628;--navy2:#112240;--coral:#E8573A;--teal:#00C9B1;
+  --gold:#F0A500;--cream:#F5F0E8;--cream2:#EDE8DF;--white:#FFFFFF;
+  --gray:#8892A4;--light:#D1D9E6;--purple:#7B5EA7;--green:#2ECC71;
+  --red:#E74C3C;
+  --font-display:'Bebas Neue',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'Space Mono',monospace;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font-body);background:var(--navy);color:var(--cream)}
+
+/* ── SLIDE ENGINE ── */
+.deck{width:100vw;height:100vh;position:relative}
+.slide{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  justify-content:center;align-items:flex-start;padding:56px 72px;
+  opacity:0;pointer-events:none;transition:opacity 0.5s ease;overflow:hidden;
+}
+.slide.active{opacity:1;pointer-events:all}
+
+/* ── CONTROLS ── */
+.controls{position:fixed;bottom:28px;right:36px;display:flex;gap:12px;z-index:200;align-items:center}
+.ctrl-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:var(--cream);font-family:var(--font-mono);font-size:12px;padding:8px 18px;border-radius:6px;cursor:pointer;transition:all 0.2s}
+.ctrl-btn:hover{background:var(--teal);color:var(--navy);border-color:var(--teal)}
+.slide-counter{font-family:var(--font-mono);font-size:11px;color:var(--gray);letter-spacing:1px}
+.session-indicator{position:fixed;top:20px;right:36px;font-family:var(--font-mono);font-size:10px;color:var(--gray);letter-spacing:2px;text-transform:uppercase;z-index:200}
+.progress-bar{position:fixed;bottom:0;left:0;height:3px;background:var(--teal);transition:width 0.4s ease;z-index:200}
+
+/* ── BACKGROUNDS ── */
+.bg-navy{background:var(--navy)}
+.bg-navy2{background:var(--navy2)}
+.bg-teal{background:linear-gradient(135deg,rgba(0,201,177,0.12),rgba(0,201,177,0.03))}
+.bg-coral{background:linear-gradient(135deg,rgba(232,87,58,0.12),rgba(232,87,58,0.03))}
+.bg-gold{background:linear-gradient(135deg,rgba(240,165,0,0.12),rgba(240,165,0,0.03))}
+.bg-purple{background:linear-gradient(135deg,rgba(123,94,167,0.12),rgba(123,94,167,0.03))}
+.bg-green{background:linear-gradient(135deg,rgba(46,204,113,0.12),rgba(46,204,113,0.03))}
+.bg-dark{background:#060E1C}
+.bg-energizer{background:linear-gradient(135deg,#0A0A1E,#1a0520)}
+.bg-client{background:linear-gradient(135deg,rgba(240,165,0,0.15),rgba(240,165,0,0.03))}
+
+/* ── TYPE ── */
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:4px;color:var(--teal);text-transform:uppercase;margin-bottom:16px}
+.eyebrow.coral{color:var(--coral)}
+.eyebrow.gold{color:var(--gold)}
+.eyebrow.purple{color:var(--purple)}
+.eyebrow.green{color:var(--green)}
+.slide-title{font-family:var(--font-display);font-size:clamp(48px,6.5vw,96px);line-height:0.9;color:var(--white);margin-bottom:20px}
+.slide-title .accent{color:var(--coral)}
+.slide-title .teal{color:var(--teal)}
+.slide-title .gold{color:var(--gold)}
+.body-text{font-size:clamp(14px,1.5vw,17px);line-height:1.8;color:var(--light);max-width:700px}
+.body-text strong{color:var(--teal)}
+.big-quote{font-family:var(--font-display);font-size:clamp(26px,3.5vw,52px);line-height:1.1;color:var(--white);max-width:800px;border-left:4px solid var(--teal);padding-left:32px}
+.big-quote.coral{border-left-color:var(--coral)}
+.big-quote.gold{border-left-color:var(--gold)}
+.big-quote.green{border-left-color:var(--green)}
+
+/* ── ALERT SYSTEM ── */
+.alert-card{display:flex;align-items:flex-start;gap:18px;padding:18px 22px;border-radius:10px;max-width:760px;width:100%;margin:8px 0}
+.alert-card.red{background:rgba(231,76,60,0.12);border:2px solid var(--red)}
+.alert-card.gold{background:rgba(240,165,0,0.1);border:2px solid var(--gold)}
+.alert-card.pin{background:rgba(0,201,177,0.08);border:2px solid var(--teal)}
+.alert-card.green{background:rgba(46,204,113,0.08);border:2px solid var(--green)}
+.alert-icon{font-size:28px;flex-shrink:0;line-height:1;margin-top:2px}
+.alert-label{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;font-weight:700}
+.alert-card.red .alert-label{color:var(--red)}
+.alert-card.gold .alert-label{color:var(--gold)}
+.alert-card.pin .alert-label{color:var(--teal)}
+.alert-card.green .alert-label{color:var(--green)}
+.alert-text{font-size:14px;line-height:1.6;color:var(--cream)}
+.alert-text strong{color:var(--white)}
+.alert-stack{display:flex;flex-direction:column;gap:8px;max-width:760px;width:100%}
+
+/* ── LAYOUT ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:36px;width:100%;max-width:960px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;width:100%;max-width:1060px}
+.four-col{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;width:100%;max-width:1060px}
+
+/* ── CARDS ── */
+.info-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:20px 22px}
+.info-card h3{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.info-card p,.info-card li{font-size:13px;color:var(--light);line-height:1.6}
+.info-card ul{list-style:none;padding:0}
+.info-card li{padding:5px 0 5px 14px;position:relative;border-bottom:1px solid rgba(255,255,255,0.04)}
+.info-card li:last-child{border-bottom:none}
+.info-card li::before{content:'▸';position:absolute;left:0;font-size:10px;top:7px}
+.info-card.teal-border{border-left:3px solid var(--teal)}
+.info-card.coral-border{border-left:3px solid var(--coral)}
+.info-card.gold-border{border-left:3px solid var(--gold)}
+.info-card.purple-border{border-left:3px solid var(--purple)}
+.info-card.green-border{border-left:3px solid var(--green)}
+.info-card h3.teal{color:var(--teal)}
+.info-card h3.coral{color:var(--coral)}
+.info-card h3.gold{color:var(--gold)}
+.info-card h3.purple{color:var(--purple)}
+.info-card h3.green{color:var(--green)}
+.info-card li::before{color:var(--teal)}
+.info-card.coral-border li::before{color:var(--coral)}
+.info-card.gold-border li::before{color:var(--gold)}
+.info-card.purple-border li::before{color:var(--purple)}
+.info-card.green-border li::before{color:var(--green)}
+
+/* ── TASK CARD ── */
+.task-card{background:rgba(6,14,28,0.7);border:1px solid rgba(0,201,177,0.25);border-radius:12px;padding:24px 28px;max-width:740px;width:100%}
+.task-card.coral{border-color:rgba(232,87,58,0.35)}
+.task-card.gold{border-color:rgba(240,165,0,0.35)}
+.task-card.purple{border-color:rgba(123,94,167,0.35)}
+.task-card.green{border-color:rgba(46,204,113,0.35)}
+.task-card h2{font-family:var(--font-display);font-size:26px;color:var(--teal);margin-bottom:12px}
+.task-card h2.coral{color:var(--coral)}
+.task-card h2.gold{color:var(--gold)}
+.task-card h2.purple{color:var(--purple)}
+.task-card h2.green{color:var(--green)}
+.task-card .timer{font-family:var(--font-mono);font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:14px;letter-spacing:1px}
+.task-card ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+.task-card li{font-size:13px;color:var(--cream);line-height:1.5;padding:8px 12px 8px 32px;position:relative;background:rgba(255,255,255,0.03);border-radius:5px}
+.task-card li::before{content:'☐';position:absolute;left:10px;color:var(--teal);font-size:13px}
+.task-card.coral li::before{color:var(--coral)}
+.task-card.gold li::before{color:var(--gold)}
+.task-card.purple li::before{color:var(--purple)}
+.task-card.green li::before{color:var(--green)}
+
+/* ── MINI PROJECT CARDS ── */
+.mp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:900px;width:100%}
+.mp-card{border-radius:12px;padding:20px 22px;border:1px solid;position:relative}
+.mp-card .mp-num{font-family:var(--font-display);font-size:52px;line-height:1;opacity:0.15;position:absolute;top:12px;right:16px}
+.mp-card .mp-label{font-family:var(--font-mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.mp-card .mp-title{font-size:14px;font-weight:700;color:var(--white);margin-bottom:6px}
+.mp-card .mp-desc{font-size:12px;color:var(--light);line-height:1.5;margin-bottom:10px}
+.mp-card .mp-time{font-family:var(--font-mono);font-size:10px;letter-spacing:1px}
+.mp1{background:rgba(0,201,177,0.06);border-color:rgba(0,201,177,0.25)}
+.mp1 .mp-num,.mp1 .mp-title{color:var(--teal)}
+.mp1 .mp-label,.mp1 .mp-time{color:var(--teal)}
+.mp2{background:rgba(232,87,58,0.06);border-color:rgba(232,87,58,0.25)}
+.mp2 .mp-num,.mp2 .mp-title{color:var(--coral)}
+.mp2 .mp-label,.mp2 .mp-time{color:var(--coral)}
+.mp3{background:rgba(240,165,0,0.06);border-color:rgba(240,165,0,0.25)}
+.mp3 .mp-num,.mp3 .mp-title{color:var(--gold)}
+.mp3 .mp-label,.mp3 .mp-time{color:var(--gold)}
+.mp4{background:rgba(123,94,167,0.06);border-color:rgba(123,94,167,0.25)}
+.mp4 .mp-num,.mp4 .mp-title{color:var(--purple)}
+.mp4 .mp-label,.mp4 .mp-time{color:var(--purple)}
+
+/* ── MEETING STRUCTURE ── */
+.meeting-timeline{display:flex;flex-direction:column;gap:0;max-width:680px;width:100%}
+.mt-row{display:grid;grid-template-columns:100px 1fr;gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+.mt-row:last-child{border-bottom:none}
+.mt-time{font-family:var(--font-mono);font-size:11px;color:var(--gold);letter-spacing:0.5px}
+.mt-action{font-size:13px;color:var(--light);line-height:1.5}
+.mt-action strong{color:var(--white)}
+
+/* ── DEBRIEF STEPS ── */
+.debrief-steps{display:flex;flex-direction:column;gap:12px;max-width:680px;width:100%}
+.db-step{display:flex;gap:16px;align-items:flex-start;padding:14px 18px;border-radius:8px;background:rgba(255,255,255,0.03);border-left:3px solid var(--gold)}
+.db-num{font-family:var(--font-display);font-size:28px;color:var(--gold);flex-shrink:0;line-height:1}
+.db-body{}
+.db-title{font-size:13px;font-weight:700;color:var(--white);margin-bottom:3px}
+.db-desc{font-size:12px;color:var(--gray);line-height:1.5}
+
+/* ── REEL FRAMES ── */
+.reel-frames{display:flex;gap:8px;width:100%;max-width:960px;align-items:stretch}
+.reel-frame{flex:1;border-radius:8px;padding:14px 12px;display:flex;flex-direction:column;gap:6px;position:relative}
+.rf-timing{font-family:var(--font-mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;opacity:0.7}
+.rf-name{font-size:12px;font-weight:700;color:var(--white)}
+.rf-desc{font-size:11px;color:var(--light);line-height:1.4}
+.rf-arrow{position:absolute;right:-14px;top:50%;transform:translateY(-50%);font-size:16px;color:rgba(255,255,255,0.2);z-index:1}
+.f1{background:rgba(0,201,177,0.08);border:1px solid rgba(0,201,177,0.2)}
+.f1 .rf-timing{color:var(--teal)}
+.f2{background:rgba(232,87,58,0.08);border:1px solid rgba(232,87,58,0.2)}
+.f2 .rf-timing{color:var(--coral)}
+.f3{background:rgba(240,165,0,0.08);border:1px solid rgba(240,165,0,0.2)}
+.f3 .rf-timing{color:var(--gold)}
+.f4{background:rgba(123,94,167,0.08);border:1px solid rgba(123,94,167,0.2)}
+.f4 .rf-timing{color:var(--purple)}
+.f5{background:rgba(46,204,113,0.08);border:1px solid rgba(46,204,113,0.2)}
+.f5 .rf-timing{color:var(--green)}
+
+/* ── SESSION DIVIDER ── */
+.session-divider{background:var(--navy2);align-items:center;justify-content:center;text-align:center}
+.session-number{font-family:var(--font-display);font-size:200px;color:rgba(255,255,255,0.03);line-height:1;position:absolute}
+.session-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px}
+.session-tag{font-family:var(--font-mono);font-size:11px;letter-spacing:3px;text-transform:uppercase;padding:6px 18px;border-radius:20px}
+.session-name{font-family:var(--font-display);font-size:clamp(32px,4.5vw,60px);color:var(--white);text-align:center;line-height:1.1}
+.session-time{font-family:var(--font-mono);font-size:12px;color:var(--gray)}
+
+/* ── NAVIGATOR ── */
+#nav-overlay{display:none;position:fixed;inset:0;background:rgba(6,14,28,0.96);z-index:500;overflow-y:auto;padding:40px 48px}
+.nav-session-label{font-family:var(--font-mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.nav-slides-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.nav-slide-btn{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px 14px;cursor:pointer;transition:all 0.15s;text-align:left;min-width:160px;max-width:220px;flex:1}
+.nav-slide-btn:hover{background:rgba(0,201,177,0.12);border-color:rgba(0,201,177,0.4)}
+.nav-slide-btn.current-slide{border-color:var(--teal);background:rgba(0,201,177,0.1)}
+.nav-slide-num{font-family:var(--font-display);font-size:20px;line-height:1;margin-bottom:4px}
+.nav-slide-label{font-size:11px;color:var(--light);line-height:1.4}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ░░ STANDBY ░░ -->
+<div class="slide bg-dark active" data-session="Standby">
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px">
+    <div style="font-family:var(--font-display);font-size:13px;letter-spacing:4px;color:var(--teal);text-transform:uppercase">Kittivisianwood AI Studio</div>
+    <div style="font-family:var(--font-display);font-size:64px;color:rgba(255,255,255,0.06);line-height:1;text-align:center">THE STUDIO<br>RUNS</div>
+    <div style="font-family:var(--font-mono);font-size:11px;color:var(--gray);letter-spacing:3px">DAY 3 · WEDNESDAY · JULY 15 2026</div>
+    <div style="margin-top:24px;background:rgba(240,165,0,0.08);border:1px solid rgba(240,165,0,0.2);border-radius:8px;padding:12px 24px;text-align:center">
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase">Today</div>
+      <div style="font-size:13px;color:var(--cream);margin-top:4px">Client meetings · OpenArt mini-projects · Brief confirmed</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ ENERGIZER ░░ -->
+<div class="slide bg-energizer" data-session="Energizer">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 60% 40%,rgba(240,165,0,0.08),transparent 60%)"></div>
+  <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:16px">⚡ 15 Minutes · Energizer</div>
+  <div class="slide-title" style="font-size:clamp(52px,7vw,100px);margin-bottom:8px">YOUR<br><span class="gold">CALL.</span></div>
+  <div style="font-family:var(--font-mono);font-size:13px;color:var(--gray);letter-spacing:1px">Instructor runs the energizer live.</div>
+</div>
+
+<!-- ░░ SESSION 1 DIVIDER ░░ -->
+<div class="slide session-divider" data-session="Session 1">
+  <div class="session-number">1</div>
+  <div class="session-content">
+    <div class="session-tag" style="background:rgba(0,201,177,0.15);color:var(--teal)">Session 1 · 9:15 – 9:45</div>
+    <div class="session-name">RECLAIM<br>& REINFORCE</div>
+    <div class="session-time">30 minutes · Full group</div>
+  </div>
+</div>
+
+<!-- ░░ SHOW THE GOOD WORK ░░ -->
+<div class="slide bg-navy" data-session="Session 1">
+  <div class="eyebrow">Session 1</div>
+  <div class="slide-title" style="font-size:clamp(40px,5vw,80px);margin-bottom:24px">THIS IS THE<br>QUALITY BAR</div>
+  <div class="body-text" style="margin-bottom:24px">Two or three strong Day 2 outputs go on the projector right now. No names required. Just:<br><br><em style="color:var(--teal)">"Notice how specific the cultural detail is. Notice how the prompt isn't generic. That's what we're building toward today."</em></div>
+  <div class="alert-card gold">
+    <div class="alert-icon">⭐</div>
+    <div class="alert-body">
+      <div class="alert-label">Gold Star</div>
+      <div class="alert-text"><strong>Specificity is the difference between AI art and AI craft.</strong> Generic prompts get generic results. Specific, culturally-grounded prompts get outputs that belong to your client's world.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ WHAT NEEDS FIXING ░░ -->
+<div class="slide bg-navy2" data-session="Session 1">
+  <div class="eyebrow">Reclaim</div>
+  <div class="slide-title" style="font-size:clamp(40px,5vw,80px);margin-bottom:24px">WHAT NEEDS<br>ANOTHER LOOK?</div>
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:680px">
+    <div style="padding:12px 16px;border-left:3px solid var(--teal);background:rgba(0,201,177,0.05);font-size:13px;color:var(--light)">Meshy AI prompting — results felt too generic</div>
+    <div style="padding:12px 16px;border-left:3px solid var(--teal);background:rgba(0,201,177,0.05);font-size:13px;color:var(--light)">OpenArt Character Builder — character doesn't look consistent</div>
+    <div style="padding:12px 16px;border-left:3px solid var(--teal);background:rgba(0,201,177,0.05);font-size:13px;color:var(--light)">Claude-first workflow — felt slow or awkward</div>
+    <div style="padding:12px 16px;border-left:3px solid var(--teal);background:rgba(0,201,177,0.05);font-size:13px;color:var(--light)">Prompting specificity — outputs feel too generic or too Western</div>
+  </div>
+  <div style="margin-top:20px;font-size:13px;color:var(--gray);font-style:italic">Top two topics get a focused 5-minute re-demo. Everything else gets addressed during mini-project circulation.</div>
+  <div class="alert-card pin" style="margin-top:16px">
+    <div class="alert-icon">📌</div>
+    <div class="alert-body">
+      <div class="alert-label">Peer Pairs</div>
+      <div class="alert-text">Teams who cracked it yesterday — sit near a team who didn't. <strong>Let them ask you questions during the mini-projects.</strong> Teaching is the fastest way to solidify your own understanding.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ SESSION 2 DIVIDER ░░ -->
+<div class="slide session-divider" data-session="Session 2">
+  <div class="session-number">2</div>
+  <div class="session-content">
+    <div class="session-tag" style="background:rgba(240,165,0,0.15);color:var(--gold)">Session 2 · 9:45 – 10:00</div>
+    <div class="session-name">MINI-PROJECT<br>BRIEFING</div>
+    <div class="session-time">15 minutes · Then the engine runs</div>
+  </div>
+</div>
+
+<!-- ░░ THE MINI-PROJECT FRAMING ░░ -->
+<div class="slide bg-navy" data-session="Session 2">
+  <div class="eyebrow gold">Today's Engine</div>
+  <div class="big-quote gold" style="margin-bottom:32px">These are not busywork.<br>Every technique you practice today<br>maps directly to your client film.</div>
+  <div class="body-text">Think of today as a dress rehearsal for your real production. The mini-projects get harder as you go. Work through them in order.</div>
+  <div class="alert-card red" style="margin-top:24px">
+    <div class="alert-icon">🔴</div>
+    <div class="alert-body">
+      <div class="alert-label">Red Alert — The Rules</div>
+      <div class="alert-text"><strong>When your meeting slot is called — stop where you are and go.</strong> Resume after your post-meeting debrief. All four mini-projects should be completed by 3:30.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ ALL FOUR MINI-PROJECTS ░░ -->
+<div class="slide bg-navy2" data-session="Session 2">
+  <div class="eyebrow gold">Four Mini-Projects</div>
+  <div class="slide-title" style="font-size:clamp(36px,4.5vw,64px);margin-bottom:24px">YOUR WORK<br>FOR TODAY</div>
+  <div class="mp-grid">
+    <div class="mp-card mp1">
+      <div class="mp-num">1</div>
+      <div class="mp-label">Mini-Project 1</div>
+      <div class="mp-title">The Style Transfer Challenge</div>
+      <div class="mp-desc">One concept image. Three completely different visual styles. Which one serves your client?</div>
+      <div class="mp-time">~45 min · OpenArt + Claude</div>
+    </div>
+    <div class="mp-card mp2">
+      <div class="mp-num">2</div>
+      <div class="mp-label">Mini-Project 2</div>
+      <div class="mp-title">The Multi-Character Scene</div>
+      <div class="mp-desc">Two characters. One frame. A micro-story between them. Harder than it sounds.</div>
+      <div class="mp-time">~45 min · OpenArt + Claude</div>
+    </div>
+    <div class="mp-card mp3">
+      <div class="mp-num">3</div>
+      <div class="mp-label">Mini-Project 3</div>
+      <div class="mp-title">The Logo Animation Concept</div>
+      <div class="mp-desc">Your client's logo — animated in three frames. Appear. Transform. Settle.</div>
+      <div class="mp-time">~45 min · OpenArt + Canva</div>
+    </div>
+    <div class="mp-card mp4">
+      <div class="mp-num">4</div>
+      <div class="mp-label">Mini-Project 4</div>
+      <div class="mp-title">The 15-Second Reel Storyboard</div>
+      <div class="mp-desc">Five specific images. Fifteen seconds. Hook. World. Proof. Feeling. Call.</div>
+      <div class="mp-time">~45 min · OpenArt + Canva</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ BONUS — FINISH EARLY ░░ -->
+<div class="slide bg-green" data-session="Session 2">
+  <div class="eyebrow" style="color:rgba(255,255,255,0.5)">If You Finish All Four</div>
+  <div class="slide-title" style="font-size:clamp(40px,5vw,80px);margin-bottom:24px">YOU EARNED<br>A BREAK. 🎉</div>
+  <div class="body-text" style="color:rgba(255,255,255,0.8);max-width:600px;font-size:16px">All four mini-projects done before 3:30? Genuinely free time. Do whatever you want. Play in OpenArt. Listen to music. Rest. You earned it. No extra tasks. No hidden work. Just a genuine break.</div>
+  <div class="alert-card green" style="margin-top:28px">
+    <div class="alert-icon">✅</div>
+    <div class="alert-body">
+      <div class="alert-label">You're Done</div>
+      <div class="alert-text">Finishing four mini-projects in one day while also meeting a real client is a professional achievement. <strong>Enjoy the space.</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ MP1 DIVIDER ░░ -->
+<div class="slide session-divider" data-session="Mini-Project 1">
+  <div class="session-number" style="color:rgba(0,201,177,0.06)">1</div>
+  <div class="session-content">
+    <div class="session-tag" style="background:rgba(0,201,177,0.15);color:var(--teal)">Mini-Project 1 · ~45 minutes</div>
+    <div class="session-name">THE STYLE<br>TRANSFER CHALLENGE</div>
+    <div class="session-time">OpenArt + Claude · One image, three styles</div>
+  </div>
+</div>
+
+<!-- ░░ MP1 BRIEF ░░ -->
+<div class="slide bg-navy" data-session="Mini-Project 1">
+  <div class="eyebrow teal">Mini-Project 1</div>
+  <div class="slide-title" style="font-size:clamp(36px,4.5vw,68px);margin-bottom:20px">ONE IMAGE.<br>THREE WORLDS.</div>
+  <div class="two-col" style="max-width:900px">
+    <div class="info-card teal-border">
+      <h3 class="teal">The Task</h3>
+      <ul>
+        <li>Take one strong concept image from your Day 2 library</li>
+        <li>Regenerate it in three completely different visual styles</li>
+        <li>Claude-first for each style prompt</li>
+        <li>Compare the three outputs side by side in Canva</li>
+        <li>Write one sentence: which style serves your client and why</li>
+      </ul>
+    </div>
+    <div class="info-card teal-border">
+      <h3 class="teal">The Three Styles</h3>
+      <ul>
+        <li><strong style="color:var(--white)">Cinematic realism</strong> — photographic, high production value, real-world lighting</li>
+        <li><strong style="color:var(--white)">Flat animation</strong> — illustrated, graphic, 2D design sensibility</li>
+        <li><strong style="color:var(--white)">Motion graphics</strong> — bold, geometric, typography-forward, brand-first</li>
+      </ul>
+    </div>
+  </div>
+  <div class="alert-card gold" style="margin-top:16px">
+    <div class="alert-icon">⭐</div>
+    <div class="alert-body">
+      <div class="alert-label">Gold Star</div>
+      <div class="alert-text"><strong>Style is a deliberate creative decision — not a default.</strong> The style you choose here is the visual language of your entire film. Choose it for your client, not for what looks impressive.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ MP1 GENZCARWASH DEMO ░░ -->
+<div class="slide bg-navy2" data-session="Mini-Project 1">
+  <div class="eyebrow coral">Instructor Demo — Genzcarwash</div>
+  <div class="slide-title" style="font-size:clamp(36px,4.5vw,68px);margin-bottom:20px">WATCH THE<br>DIFFERENCE</div>
+  <div class="three-col" style="max-width:960px">
+    <div class="info-card teal-border">
+      <h3 class="teal">Cinematic Realism</h3>
+      <p>Gleaming car emerging from tunnel. Golden Caribbean afternoon light. Water droplets catching the sun. Photorealistic. Premium. Aspirational.</p>
+    </div>
+    <div class="info-card coral-border">
+      <h3 class="coral">Flat Animation</h3>
+      <p>Bold graphic shapes. Electric blue and deep black. Car as a clean silhouette. The Genzcarwash wordmark anchoring the frame. Minimal. Punchy. Social-native.</p>
+    </div>
+    <div class="info-card gold-border">
+      <h3 class="gold">Motion Graphics</h3>
+      <p>The GENZCARWASH name appearing letter by letter. Chrome texture. Geometric clean lines. A brand-first frame that could open any corporate presentation.</p>
+    </div>
+  </div>
+  <div style="margin-top:20px;font-size:13px;color:var(--gray);font-style:italic">Same client. Same brand. Three completely different creative worlds. Which one is Genzcarwash?</div>
+</div>
+
+<!-- ░░ MP1 YOUR TURN ░░ -->
+<div class="slide bg-teal" data-session="Mini-Project 1">
+  <div class="eyebrow" style="color:var(--navy2)">Your Turn</div>
+  <div class="task-card">
+    <h2>Style Transfer Challenge</h2>
+    <div class="timer">⏱ ~45 MINUTES · OPENART + CLAUDE + CANVA</div>
+    <ul>
+      <li>Pick one strong Day 2 image as your base</li>
+      <li>Claude-first: ask for a cinematic realism prompt for your client's scene</li>
+      <li>Claude-first: ask for a flat animation prompt for the same scene</li>
+      <li>Claude-first: ask for a motion graphics prompt for the same scene</li>
+      <li>Place all three side by side in Canva</li>
+      <li>Write one sentence: which style serves your client and why</li>
+    </ul>
+  </div>
+  <div class="alert-card pin" style="margin-top:14px;background:rgba(6,14,28,0.5);border-color:rgba(0,201,177,0.4)">
+    <div class="alert-icon">📌</div>
+    <div class="alert-body">
+      <div class="alert-label">Pin It</div>
+      <div class="alert-text">Your style decision from this mini-project is <strong>the visual language of your film.</strong> Note it in your creative brief before you move to Mini-Project 2.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ MP2 DIVIDER ░░ -->
+<div class="slide session-divider" data-session="Mini-Project 2">
+  <div class="session-number" style="color:rgba(232,87,58,0.06)">2</div>
+  <div class="session-content">
+    <div class="session-tag" style="background:rgba(232,87,58,0.15);color:var(--coral)">Mini-Project 2 · ~45 minutes</div>
+    <div class="session-name">THE MULTI-<br>CHARACTER SCENE</div>
+    <div class="session-time">OpenArt + Claude · Two characters, one frame</div>
+  </div>
+</div>
+
+<!-- ░░ MP2 BRIEF ░░ -->
+<div class="slide bg-navy" data-session="Mini-Project 2">
+  <div class="eyebrow coral">Mini-Project 2</div>
+  <div class="slide-title" style="font-size:clamp(36px,4.5vw,68px);margin-bottom:20px">TWO PEOPLE.<br>ONE MOMENT.</div>
+  <div class="two-col" style="max-width:900px">
+    <div class="info-card coral-border">
+      <h3 class="coral">The Task</h3>
+      <ul>
+        <li>Generate a scene with two characters in the same frame</li>
+        <li>Character 1: your existing Character Builder reference from Day 2</li>
+        <li>Character 2: brief Claude on a new character and generate fresh</li>
+        <li>The scene must tell a micro-story — a relationship, a moment, a context</li>
+        <li>Save the Claude prompt — it becomes a template for your actual film</li>
+      </ul>
+    </div>
+    <div class="info-card coral-border">
+      <h3 class="coral">Your Client's Scene</h3>
+      <ul>
+        <li><strong style="color:var(--white)">Outsource Dev:</strong> Consultant and client — handshake, confidence, trust</li>
+        <li><strong style="color:var(--white)">Digicel:</strong> IT manager and C-suite — reviewing a dashboard together</li>
+        <li><strong style="color:var(--white)">IRD:</strong> Tax officer and young person — approachable, helpful, civic</li>
+        <li><strong style="color:var(--white)">Genzcarwash:</strong> Staff member and customer — casual, fun, belonging</li>
+      </ul>
+    </div>
+  </div>
+  <div class="alert-card red" style="margin-top:16px">
+    <div class="alert-icon">🔴</div>
+    <div class="alert-body">
+      <div class="alert-label">Red Alert — Common Failure Mode</div>
+      <div class="alert-text"><strong>AI tends to merge characters or make them look identical.</strong> The fix: hyper-specific physical description for each person + explicit spatial separation in the prompt. Ask Claude to write this level of detail — it's excellent at it.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ MP2 PROMPTING TECHNIQUE ░░ -->
+<div class="slide bg-navy2" data-session="Mini-Project 2">
+  <div class="eyebrow coral">The Technique</div>
+  <div class="slide-title" style="font-size:clamp(36px,4.5vw,68px);margin-bottom:24px">HOW TO PROMPT<br>TWO CHARACTERS</div>
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:720px">
+    <div style="padding:12px 16px;border-left:3px solid var(--coral);background:rgba(232,87,58,0.05);font-size:13px;color:var(--light)"><strong style="color:var(--coral)">Describe each character separately</strong> — age, appearance, clothing, cultural detail — before placing them in the scene together</div>
+    <div style="padding:12px 16px;border-left:3px solid var(--coral);background:rgba(232,87,58,0.05);font-size:13px;color:var(--light)"><strong style="color:var(--coral)">Name spatial relationships explicitly</strong> — "standing slightly to the left of", "facing each other at arm's length", "both looking at the same screen"</div>
+    <div style="padding:12px 16px;border-left:3px solid var(--coral);background:rgba(232,87,58,0.05);font-size:13px;color:var(--light)"><strong style="color:var(--coral)">Name the emotional relationship</strong> — "in a handshake, making confident eye contact", "both engaged, leaning slightly toward the screen"</div>
+    <div style="padding:12px 16px;border-left:3px solid var(--coral);background:rgba(232,87,58,0.05);font-size:13px;color:var(--light)"><strong style="color:var(--coral)">Name the shot</strong> — "medium two-shot, eye level, warm office lighting"</div>
+    <div style="padding:12px 16px;border-left:3px solid var(--gold);background:rgba(240,165,0,0.05);font-size:13px;color:var(--light)"><strong style="color:var(--gold)">Ask Claude to write this</strong> — give it both character descriptions and the scene context. It will write the full spatial, emotional, compositional prompt for you.</div>
+  </div>
+</div>
+
+<!-- ░░ MP2 YOUR TURN ░░ -->
+<div class="slide bg-coral" data-session="Mini-Project 2">
+  <div class="eyebrow" style="color:rgba(255,255,255,0.6)">Your Turn</div>
+  <div class="task-card coral">
+    <h2 class="coral">Multi-Character Scene</h2>
+    <div class="timer">⏱ ~45 MINUTES · OPENART + CLAUDE</div>
+    <ul>
+      <li style="color:var(--cream)">Brief Claude on both characters — physical description, cultural detail, clothing</li>
+      <li style="color:var(--cream)">Tell Claude the scene, the relationship, and the shot type</li>
+      <li style="color:var(--cream)">Generate — expect to iterate at least 3 times before it's right</li>
+      <li style="color:var(--cream)">Save the successful Claude prompt — this is your multi-character template</li>
+      <li style="color:var(--cream)">One strong two-character scene is the deliverable — quality over quantity</li>
+    </ul>
+  </div>
+  <div style="margin-top:16px;font-size:13px;color:rgba(255,255,255,0.5);font-style:italic">If the first generation merges the characters — that's expected. Refine the spatial separation in Claude and regenerate.</div>
+</div>
+
+<!-- ░░ MP3 DIVIDER ░░ -->
+<div class="slide session-divider" data-session="Mini-Project 3">
+  <div class="session-number" style="color:rgba(240,165,0,0.06)">3</div>
+  <div class="session-content">
+    <div class="session-tag" style="background:rgba(240,165,0,0.15);color:var(--gold)">Mini-Project 3 · ~45 minutes</div>
+    <div class="session-name">THE LOGO<br>ANIMATION CONCEPT</div>
+    <div class="session-time">OpenArt + Canva · Appear. Transform. Settle.</div>
+  </div>
+</div>
+
+<!-- ░░ MP3 BRIEF ░░ -->
+<div class="slide bg-navy" data-session="Mini-Project 3">
+  <div class="eyebrow gold">Mini-Project 3</div>
+  <div class="slide-title" style="font-size:clamp(36px,4.5vw,68px);margin-bottom:20px">EVERY CLIENT<br>NEEDS THIS.</div>
+  <div class="body-text" style="margin-bottom:24px">All four clients asked for logo animation. This mini-project is not about creating the final animation — it's about creating a <strong>visual brief</strong> for how the logo comes to life on screen. Three frames that tell the story of the logo's animation journey.</div>
+  <div class="three-col" style="max-width:900px">
+    <div class="info-card gold-border">
+      <h3 class="gold">Frame 1 — Appear</h3>
+      <p>The logo begins to emerge. Abstract, incomplete, suggestive. Energy and anticipation. The audience knows something is coming.</p>
+    </div>
+    <div class="info-card gold-border">
+      <h3 class="gold">Frame 2 — Transform</h3>
+      <p>The logo mid-reveal. Taking shape. Elements assembling. Motion implied through design. The brand identity becoming visible.</p>
+    </div>
+    <div class="info-card gold-border">
+      <h3 class="gold">Frame 3 — Settle</h3>
+      <p>The logo fully revealed. Clean, confident, still. The brand mark in its final form — ready to be remembered.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ MP3 HOW TO BUILD IT ░░ -->
+<div class="slide bg-navy2" data-session="Mini-Project 3">
+  <div class="eyebrow gold">How to Build It</div>
+  <div class="slide-title" style="font-size:clamp(36px,4.5vw,68px);margin-bottom:24px">THREE STEPS.<br>THREE FRAMES.</div>
+  <div style="display:flex;flex-direction:column;gap:12px;max-width:700px">
+    <div style="padding:14px 18px;border-left:3px solid var(--gold);background:rgba(240,165,0,0.05);font-size:13px;color:var(--light)">
+      <strong style="color:var(--gold)">Step 1 — Brief Claude on the logo animation</strong><br>
+      Tell Claude your client's name, their brand personality, their colour palette, and the feeling the logo should convey. Ask Claude to write three separate OpenArt prompts — one for each frame of the animation sequence.
+    </div>
+    <div style="padding:14px 18px;border-left:3px solid var(--gold);background:rgba(240,165,0,0.05);font-size:13px;color:var(--light)">
+      <strong style="color:var(--gold)">Step 2 — Generate each frame in OpenArt</strong><br>
+      Use Claude's prompts. Each frame should feel visually connected to the others — same colour palette, same energy, same brand DNA. Iterate if the frames feel disconnected.
+    </div>
+    <div style="padding:14px 18px;border-left:3px solid var(--gold);background:rgba(240,165,0,0.05);font-size:13px;color:var(--light)">
+      <strong style="color:var(--gold)">Step 3 — Sequence in Canva</strong><br>
+      Place the three frames side by side with arrows between them. Label each: APPEAR → TRANSFORM → SETTLE. Add timing below each frame: 0–1s, 1–2s, 2–3s. This is your logo animation brief — ready to show the client or use in Week 3 production.
+    </div>
+  </div>
+  <div class="alert-card gold" style="margin-top:16px">
+    <div class="alert-icon">⭐</div>
+    <div class="alert-body">
+      <div class="alert-label">Gold Star</div>
+      <div class="alert-text"><strong>This is start/end frame thinking</strong> — the same technique you'll use in OpenArt video generation in Week 3. You're learning it here in still images first.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ MP3 YOUR TURN ░░ -->
+<div class="slide bg-gold" data-session="Mini-Project 3">
+  <div class="eyebrow" style="color:var(--navy2)">Your Turn</div>
+  <div class="task-card gold" style="background:rgba(6,14,28,0.75);border-color:rgba(240,165,0,0.4)">
+    <h2 class="gold">Logo Animation Concept</h2>
+    <div class="timer">⏱ ~45 MINUTES · OPENART + CANVA</div>
+    <ul>
+      <li style="color:var(--cream)">Brief Claude: client name, brand personality, colour palette, feeling</li>
+      <li style="color:var(--cream)">Ask Claude for three frame prompts: Appear, Transform, Settle</li>
+      <li style="color:var(--cream)">Generate each frame in OpenArt — same brand DNA across all three</li>
+      <li style="color:var(--cream)">Sequence in Canva with arrows and timing labels</li>
+      <li style="color:var(--cream)">Deliverable: a three-frame logo animation brief, client-ready</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ░░ MP4 DIVIDER ░░ -->
+<div class="slide session-divider" data-session="Mini-Project 4">
+  <div class="session-number" style="color:rgba(123,94,167,0.06)">4</div>
+  <div class="session-content">
+    <div class="session-tag" style="background:rgba(123,94,167,0.15);color:var(--purple)">Mini-Project 4 · ~45 minutes</div>
+    <div class="session-name">THE 15-SECOND<br>REEL STORYBOARD</div>
+    <div class="session-time">OpenArt + Canva · Five frames, fifteen seconds</div>
+  </div>
+</div>
+
+<!-- ░░ MP4 THE FIVE FRAMES ░░ -->
+<div class="slide bg-navy" data-session="Mini-Project 4">
+  <div class="eyebrow" style="color:var(--purple)">Mini-Project 4</div>
+  <div class="slide-title" style="font-size:clamp(36px,4.5vw,68px);margin-bottom:20px">EVERY FRAME<br>HAS A JOB.</div>
+  <div class="reel-frames">
+    <div class="reel-frame f1">
+      <div class="rf-timing">0 – 2 sec</div>
+      <div class="rf-name">The Hook</div>
+      <div class="rf-desc">Stop the scroll. Works with no sound. One image, total brand energy.</div>
+      <div class="rf-arrow">→</div>
+    </div>
+    <div class="reel-frame f2">
+      <div class="rf-timing">2 – 6 sec</div>
+      <div class="rf-name">The World</div>
+      <div class="rf-desc">Where does this brand live? Establish the environment.</div>
+      <div class="rf-arrow">→</div>
+    </div>
+    <div class="reel-frame f3">
+      <div class="rf-timing">6 – 11 sec</div>
+      <div class="rf-name">The Proof</div>
+      <div class="rf-desc">What does the client actually do? Show it — don't describe it.</div>
+      <div class="rf-arrow">→</div>
+    </div>
+    <div class="reel-frame f4">
+      <div class="rf-timing">11 – 13 sec</div>
+      <div class="rf-name">The Feeling</div>
+      <div class="rf-desc">A human moment. Someone experiencing the brand. An emotion.</div>
+      <div class="rf-arrow">→</div>
+    </div>
+    <div class="reel-frame f5">
+      <div class="rf-timing">13 – 15 sec</div>
+      <div class="rf-name">The Call</div>
+      <div class="rf-desc">Logo card. Clean. Direct. "Visit us." "Book now." "Learn more."</div>
+    </div>
+  </div>
+  <div style="margin-top:20px;font-size:13px;color:var(--gray);font-style:italic">Every frame has a structural job. No room for anything that doesn't earn its place.</div>
+</div>
+
+<!-- ░░ MP4 IMPORTANT REMINDER ░░ -->
+<div class="slide bg-navy2" data-session="Mini-Project 4">
+  <div class="eyebrow" style="color:var(--purple)">Important</div>
+  <div class="big-quote" style="border-left-color:var(--purple);margin-bottom:32px">This is practice.<br>This is not your actual reel.</div>
+  <div class="body-text">When you do this for real in Week 3 you'll have your confirmed brief, locked characters, and established visual style. Today you're learning the structure — so that when it counts, you already know exactly what you're doing.</div>
+  <div class="alert-card gold" style="margin-top:24px">
+    <div class="alert-icon">⭐</div>
+    <div class="alert-body">
+      <div class="alert-label">Gold Star</div>
+      <div class="alert-text"><strong>Reel storytelling is a different discipline from long-form film.</strong> Every frame has a specific structural job and zero room for filler. This discipline carries directly into Week 3 when you produce your actual social reel deliverable.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ MP4 YOUR TURN ░░ -->
+<div class="slide bg-purple" data-session="Mini-Project 4">
+  <div class="eyebrow" style="color:rgba(255,255,255,0.5)">Your Turn</div>
+  <div class="task-card purple" style="background:rgba(6,14,28,0.75);border-color:rgba(123,94,167,0.4)">
+    <h2 class="purple">15-Second Reel Storyboard</h2>
+    <div class="timer">⏱ ~45 MINUTES · OPENART + CANVA</div>
+    <ul>
+      <li style="color:var(--cream)">Generate five images — one per frame — using Claude-first prompting</li>
+      <li style="color:var(--cream)">Each image must serve the structural job of its frame — Hook, World, Proof, Feeling, Call</li>
+      <li style="color:var(--cream)">Arrange in Canva in sequence with timing labels underneath each frame</li>
+      <li style="color:var(--cream)">Add one sentence per frame: what is the audience experiencing right now?</li>
+      <li style="color:var(--cream)">This is a practice reel — use your client's world but don't stress about perfection</li>
+    </ul>
+  </div>
+  <div class="alert-card green" style="margin-top:14px;background:rgba(6,14,28,0.6);border-color:rgba(46,204,113,0.4)">
+    <div class="alert-icon">✅</div>
+    <div class="alert-body">
+      <div class="alert-label">Done with all four?</div>
+      <div class="alert-text">You've earned your break. <strong>Free time until 3:30.</strong> No hidden tasks.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ CLIENT MEETING DIVIDER ░░ -->
+<div class="slide bg-client" data-session="Client Meeting">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(240,165,0,0.12),transparent 60%)"></div>
+  <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;text-align:center;gap:16px">
+    <div style="font-size:64px">🤝</div>
+    <div style="font-family:var(--font-display);font-size:clamp(48px,6vw,88px);color:var(--white);line-height:1">CLIENT<br>MEETING</div>
+    <div style="font-family:var(--font-mono);font-size:12px;color:var(--gold);letter-spacing:3px;text-transform:uppercase">30–45 minutes · Instructor present</div>
+  </div>
+</div>
+
+<!-- ░░ BEFORE THE MEETING ░░ -->
+<div class="slide bg-navy" data-session="Client Meeting">
+  <div class="eyebrow gold">Before You Walk In</div>
+  <div class="slide-title" style="font-size:clamp(36px,4.5vw,68px);margin-bottom:24px">60-SECOND<br>MENTAL RUN.</div>
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:660px">
+    <div style="padding:12px 16px;border-left:3px solid var(--gold);background:rgba(240,165,0,0.05);font-size:13px;color:var(--light)"><strong style="color:var(--gold)">Presenter:</strong> Say your one-sentence creative direction out loud. Right now. In the corridor.</div>
+    <div style="padding:12px 16px;border-left:3px solid var(--gold);background:rgba(240,165,0,0.05);font-size:13px;color:var(--light)"><strong style="color:var(--gold)">Note-taker:</strong> Clean page ready. Your notes from this meeting are the most valuable document your team will have this week.</div>
+    <div style="padding:12px 16px;border-left:3px solid var(--gold);background:rgba(240,165,0,0.05);font-size:13px;color:var(--light)"><strong style="color:var(--gold)">Questioner:</strong> Question list visible. Last question is always: "What haven't we asked that we should have?"</div>
+  </div>
+  <div class="alert-card gold" style="margin-top:20px">
+    <div class="alert-icon">⭐</div>
+    <div class="alert-body">
+      <div class="alert-label">Gold Star — The Golden Rule</div>
+      <div class="alert-text"><strong>Present enough to show you've done the work. Then stop talking and listen.</strong> The client's words in this meeting are worth more than anything you'll produce in the next three weeks.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ MEETING STRUCTURE ░░ -->
+<div class="slide bg-navy2" data-session="Client Meeting">
+  <div class="eyebrow gold">In the Room</div>
+  <div class="slide-title" style="font-size:clamp(36px,4.5vw,68px);margin-bottom:24px">THE MEETING<br>STRUCTURE</div>
+  <div class="meeting-timeline">
+    <div class="mt-row"><div class="mt-time">0 – 5 min</div><div class="mt-action"><strong>Introductions</strong> — who you are, your role in the studio</div></div>
+    <div class="mt-row"><div class="mt-time">5 – 10 min</div><div class="mt-action"><strong>Creative direction</strong> — one sentence, no rambling. "Here's how we're thinking about your film."</div></div>
+    <div class="mt-row"><div class="mt-time">10 – 20 min</div><div class="mt-action"><strong>Moodboard</strong> — show it, explain three decisions, then ask: "Does this feel like your brand?"</div></div>
+    <div class="mt-row"><div class="mt-time">20 – 35 min</div><div class="mt-action"><strong>Question list</strong> — ask each one, listen fully before the next</div></div>
+    <div class="mt-row"><div class="mt-time">35 – 40 min</div><div class="mt-action"><strong>"What haven't we asked that we should have?"</strong></div></div>
+    <div class="mt-row"><div class="mt-time">40 – 45 min</div><div class="mt-action"><strong>Wrap</strong> — confirm Day 8 meeting, thank the client</div></div>
+  </div>
+</div>
+
+<!-- ░░ POST-MEETING DEBRIEF DIVIDER ░░ -->
+<div class="slide session-divider" data-session="Debrief">
+  <div class="session-number" style="font-size:120px">DB</div>
+  <div class="session-content">
+    <div class="session-tag" style="background:rgba(240,165,0,0.15);color:var(--gold)">Post-Meeting · 15 minutes · Team only</div>
+    <div class="session-name">THE DEBRIEF</div>
+    <div class="session-time">Do this immediately after returning · Before mini-projects resume</div>
+  </div>
+</div>
+
+<!-- ░░ DEBRIEF STEPS ░░ -->
+<div class="slide bg-navy" data-session="Debrief">
+  <div class="eyebrow gold">Post-Meeting Debrief</div>
+  <div class="slide-title" style="font-size:clamp(36px,4.5vw,68px);margin-bottom:24px">THREE STEPS.<br>15 MINUTES.</div>
+  <div class="debrief-steps">
+    <div class="db-step">
+      <div class="db-num">1</div>
+      <div class="db-body">
+        <div class="db-title">Note-taker reads back everything</div>
+        <div class="db-desc">Every note. The team listens without interrupting. No discussion yet — just absorb the raw data from the meeting.</div>
+      </div>
+    </div>
+    <div class="db-step">
+      <div class="db-num">2</div>
+      <div class="db-body">
+        <div class="db-title">Presenter identifies the three most important things</div>
+        <div class="db-desc">Of everything the client said — what are the three things that most affect the creative direction? The team agrees on the three.</div>
+      </div>
+    </div>
+    <div class="db-step">
+      <div class="db-num">3</div>
+      <div class="db-body">
+        <div class="db-title">Update the brief</div>
+        <div class="db-desc">Does the one-sentence creative direction change? Does the moodboard need adjustments? What goes on the Day 8 question list?</div>
+      </div>
+    </div>
+  </div>
+  <div class="alert-card red" style="margin-top:16px">
+    <div class="alert-icon">🔴</div>
+    <div class="alert-body">
+      <div class="alert-label">Red Alert</div>
+      <div class="alert-text"><strong>Do not skip this.</strong> The debrief while it's fresh is the difference between a confirmed brief and a fuzzy memory. The brief you walk into Day 4 with determines everything you build in Week 2 and 3.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ SESSION 3 DIVIDER ░░ -->
+<div class="slide session-divider" data-session="Session 3">
+  <div class="session-number">3</div>
+  <div class="session-content">
+    <div class="session-tag" style="background:rgba(0,201,177,0.15);color:var(--teal)">Session 3 · 3:30 – 4:00</div>
+    <div class="session-name">FULL GROUP<br>RECONVENE</div>
+    <div class="session-time">30 minutes · The whole studio together</div>
+  </div>
+</div>
+
+<!-- ░░ THREE QUESTIONS ░░ -->
+<div class="slide bg-navy" data-session="Session 3">
+  <div class="eyebrow">Closing Session</div>
+  <div class="slide-title" style="font-size:clamp(36px,4.5vw,68px);margin-bottom:24px">THREE QUESTIONS.<br>ONE PER TEAM.</div>
+  <div style="display:flex;flex-direction:column;gap:12px;max-width:700px">
+    <div style="padding:16px 20px;border-left:3px solid var(--teal);background:rgba(0,201,177,0.05);font-size:14px;color:var(--light)">
+      <strong style="color:var(--teal)">Question 1</strong><br>
+      What did your client tell you that genuinely surprised you — something you didn't expect from reading the brief?
+    </div>
+    <div style="padding:16px 20px;border-left:3px solid var(--gold);background:rgba(240,165,0,0.05);font-size:14px;color:var(--light)">
+      <strong style="color:var(--gold)">Question 2</strong><br>
+      What is the single most important change you're making to your creative direction based on today's meeting?
+    </div>
+    <div style="padding:16px 20px;border-left:3px solid var(--coral);background:rgba(232,87,58,0.05);font-size:14px;color:var(--light)">
+      <strong style="color:var(--coral)">Question 3</strong><br>
+      Which mini-project technique are you most excited to apply to your actual client film — and what specifically will you do with it?
+    </div>
+  </div>
+</div>
+
+<!-- ░░ DAY 4 PREVIEW ░░ -->
+<div class="slide bg-navy2" data-session="Session 3">
+  <div class="eyebrow">Tomorrow</div>
+  <div class="big-quote teal" style="margin-bottom:32px">Tomorrow you build your actual storyboard for your actual client.</div>
+  <div class="body-text" style="margin-bottom:20px">Everything from Days 1 to 3 feeds into that. Your brief is confirmed. Your visual language is decided. Your OpenArt skills are sharper than they were 48 hours ago.</div>
+  <div style="display:flex;flex-direction:column;gap:8px;max-width:600px">
+    <div style="font-family:var(--font-mono);font-size:12px;color:var(--gray);letter-spacing:1px">✓ &nbsp; Brief confirmed from today's client meeting</div>
+    <div style="font-family:var(--font-mono);font-size:12px;color:var(--gray);letter-spacing:1px">✓ &nbsp; Visual language decided from Mini-Project 1</div>
+    <div style="font-family:var(--font-mono);font-size:12px;color:var(--gray);letter-spacing:1px">✓ &nbsp; Multi-character prompting practised</div>
+    <div style="font-family:var(--font-mono);font-size:12px;color:var(--gray);letter-spacing:1px">✓ &nbsp; Logo animation concept ready</div>
+    <div style="font-family:var(--font-mono);font-size:12px;color:var(--gray);letter-spacing:1px">✓ &nbsp; Reel structure understood</div>
+  </div>
+  <div style="margin-top:24px;font-family:var(--font-display);font-size:22px;color:var(--gold)">Day 4 — we build the production blueprint.</div>
+</div>
+
+<!-- ░░ DAY 3 CLOSE ░░ -->
+<div class="slide bg-dark" data-session="Close">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%,rgba(240,165,0,0.06),transparent 55%)"></div>
+  <div class="eyebrow gold">Day 3 Complete</div>
+  <div class="slide-title" style="margin-bottom:16px">TODAY<br>THE STUDIO<br><span class="gold">RAN.</span></div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:28px">
+    <div style="font-family:var(--font-mono);font-size:12px;color:var(--gray);letter-spacing:1px">✓ &nbsp; Pain points from Days 1–2 addressed</div>
+    <div style="font-family:var(--font-mono);font-size:12px;color:var(--gray);letter-spacing:1px">✓ &nbsp; Style transfer challenge completed</div>
+    <div style="font-family:var(--font-mono);font-size:12px;color:var(--gray);letter-spacing:1px">✓ &nbsp; Multi-character scene generated</div>
+    <div style="font-family:var(--font-mono);font-size:12px;color:var(--gray);letter-spacing:1px">✓ &nbsp; Logo animation concept built</div>
+    <div style="font-family:var(--font-mono);font-size:12px;color:var(--gray);letter-spacing:1px">✓ &nbsp; 15-second reel storyboard completed</div>
+    <div style="font-family:var(--font-mono);font-size:12px;color:var(--gray);letter-spacing:1px">✓ &nbsp; Real client met · Brief confirmed · Day 8 scheduled</div>
+  </div>
+  <div style="font-family:var(--font-display);font-size:22px;color:var(--teal)">Tomorrow — the production blueprint begins.</div>
+  <div style="font-family:var(--font-mono);font-size:12px;color:var(--gray);letter-spacing:1px;margin-top:8px">Day 4 starts at 9:00 AM · Bring your confirmed brief</div>
+</div>
+
+</div><!-- end deck -->
+
+<!-- CONTROLS -->
+<div class="controls">
+  <button class="ctrl-btn" onclick="prevSlide()">← Prev</button>
+  <span class="slide-counter" id="counter">1 / 1</span>
+  <button class="ctrl-btn" onclick="nextSlide()">Next →</button>
+  <button class="ctrl-btn" onclick="toggleNav()" title="Go To (G)">⊞ Go To</button>
+</div>
+<div class="session-indicator" id="session-indicator"></div>
+<div class="progress-bar" id="progress"></div>
+
+<!-- NAVIGATOR -->
+<div id="nav-overlay">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px">
+    <div>
+      <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--teal);text-transform:uppercase;margin-bottom:6px">Slide Navigator</div>
+      <div style="font-family:var(--font-display);font-size:32px;color:var(--white)">GO TO SLIDE</div>
+    </div>
+    <button onclick="toggleNav()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:var(--cream);font-family:var(--font-mono);font-size:12px;padding:10px 20px;border-radius:6px;cursor:pointer">✕ Close (Esc)</button>
+  </div>
+  <div id="nav-grid"></div>
+</div>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+let current=0;
+const total=slides.length;
+
+const slideLabels=[
+  'Standby Screen',
+  'Energizer — Your Call',
+  '— Session 1: Reclaim —',
+  'This is the Quality Bar',
+  'What Needs Another Look?',
+  '— Session 2: Mini-Project Briefing —',
+  'Today\'s Engine — The Framing',
+  'All Four Mini-Projects Overview',
+  'Finish All Four? Free Time 🎉',
+  '— Mini-Project 1: Style Transfer —',
+  'One Image. Three Worlds.',
+  'Watch the Difference (Demo)',
+  'Your Turn — Style Transfer',
+  '— Mini-Project 2: Multi-Character —',
+  'Two People. One Moment.',
+  'How to Prompt Two Characters',
+  'Your Turn — Multi-Character Scene',
+  '— Mini-Project 3: Logo Animation —',
+  'Every Client Needs This',
+  'Three Steps. Three Frames.',
+  'Your Turn — Logo Animation Concept',
+  '— Mini-Project 4: Reel Storyboard —',
+  'Every Frame Has a Job',
+  'This is Practice — Important',
+  'Your Turn — Reel Storyboard',
+  '— Client Meeting —',
+  'Before You Walk In',
+  'The Meeting Structure',
+  '— Post-Meeting Debrief —',
+  'Three Steps. 15 Minutes.',
+  '— Session 3: Reconvene —',
+  'Three Questions. One Per Team.',
+  'Day 4 Preview',
+  'Day 3 Complete',
+];
+
+const sessColors={
+  'Standby':'var(--gray)','Energizer':'var(--gold)',
+  'Session 1':'var(--teal)','Session 2':'var(--gold)',
+  'Mini-Project 1':'var(--teal)','Mini-Project 2':'var(--coral)',
+  'Mini-Project 3':'var(--gold)','Mini-Project 4':'var(--purple)',
+  'Client Meeting':'var(--gold)','Debrief':'var(--gold)',
+  'Session 3':'var(--teal)','Close':'var(--teal)',
+};
+
+function showSlide(n){
+  slides[current].classList.remove('active');
+  current=Math.max(0,Math.min(n,total-1));
+  slides[current].classList.add('active');
+  document.getElementById('counter').textContent=`${current+1} / ${total}`;
+  document.getElementById('session-indicator').textContent=slides[current].dataset.session||'';
+  document.getElementById('progress').style.width=`${((current+1)/total)*100}%`;
+  document.querySelectorAll('.nav-slide-btn').forEach((b,i)=>{
+    b.classList.toggle('current-slide',i===current);
+  });
+}
+function nextSlide(){showSlide(current+1)}
+function prevSlide(){showSlide(current-1)}
+
+function toggleNav(){
+  const overlay=document.getElementById('nav-overlay');
+  const open=overlay.style.display==='none'||overlay.style.display==='';
+  overlay.style.display=open?'block':'none';
+  if(open)buildNav();
+}
+
+function buildNav(){
+  const grid=document.getElementById('nav-grid');
+  grid.innerHTML='';
+  const sessions={};
+  slides.forEach((s,i)=>{
+    const sess=s.dataset.session||'Other';
+    if(!sessions[sess])sessions[sess]=[];
+    sessions[sess].push(i);
+  });
+  Object.entries(sessions).forEach(([sess,indices])=>{
+    const label=document.createElement('div');
+    label.className='nav-session-label';
+    label.style.color=sessColors[sess]||'var(--gray)';
+    label.textContent=sess;
+    grid.appendChild(label);
+    const row=document.createElement('div');
+    row.className='nav-slides-row';
+    indices.forEach(i=>{
+      const btn=document.createElement('button');
+      btn.className='nav-slide-btn'+(i===current?' current-slide':'');
+      btn.innerHTML=`<div class="nav-slide-num" style="color:${sessColors[sess]||'var(--gray)'}">${i+1}</div><div class="nav-slide-label">${slideLabels[i]||'Slide '+(i+1)}</div>`;
+      btn.onclick=()=>{showSlide(i);toggleNav()};
+      row.appendChild(btn);
+    });
+    grid.appendChild(row);
+  });
+}
+
+document.addEventListener('keydown',e=>{
+  const navOpen=document.getElementById('nav-overlay').style.display==='block';
+  if(e.key==='Escape'&&navOpen){toggleNav();return}
+  if((e.key==='g'||e.key==='G')&&!navOpen){toggleNav();return}
+  if(navOpen)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' ')nextSlide();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')prevSlide();
+});
+
+let touchX=0;
+document.addEventListener('touchstart',e=>touchX=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{
+  const diff=touchX-e.changedTouches[0].clientX;
+  if(Math.abs(diff)>50){diff>0?nextSlide():prevSlide();}
+});
+
+showSlide(0);
+</script>
+</body>
+</html>
